@@ -73,13 +73,14 @@ class CLIInterface:
                 self.recorder.stop_recording()
             return False
     
-    def play_command(self, input_file: str, target_host: str, target_port: int) -> bool:
+    def play_command(self, input_file: str, target_host: str, target_port: int, packet_indices: Optional[str] = None) -> bool:
         """再生コマンド実行
         
         Args:
             input_file: 入力ファイルパス
             target_host: 送信先ホスト
             target_port: 送信先ポート
+            packet_indices: 選択するパケットのインデックス（カンマ区切り）
             
         Returns:
             成功時True
@@ -95,8 +96,24 @@ class CLIInterface:
                 print("再生するパケットがありません")
                 return True
             
+            packets_to_play = packets
+            if packet_indices:
+                try:
+                    indices = [int(idx.strip()) - 1 for idx in packet_indices.split(',') if idx.strip()]
+                    indices = [idx for idx in indices if 0 <= idx < len(packets)]
+                    if indices:
+                        packets_to_play = [packets[idx] for idx in sorted(indices)]
+                        print(f"選択されたパケット: {[idx + 1 for idx in sorted(indices)]}")
+                    else:
+                        print("エラー: 有効なパケット番号を指定してください")
+                        return False
+                except ValueError:
+                    print("エラー: パケット番号は数字で入力してください（例: 1,3,5）")
+                    return False
+            
             print(f"再生を開始します (送信先: {target_host}:{target_port})")
-            self.player.play_packets(packets, (target_host, target_port))
+            print(f"再生パケット数: {len(packets_to_play)}")
+            self.player.play_packets(packets_to_play, (target_host, target_port))
             print("再生が完了しました")
             
             return True
@@ -156,6 +173,11 @@ def create_parser() -> argparse.ArgumentParser:
         required=True,
         help='送信先ポート番号'
     )
+    play_parser.add_argument(
+        '--packet-indices',
+        type=str,
+        help='再生するパケットのインデックス（カンマ区切り、例: 1,3,5）'
+    )
     
     return parser
 
@@ -189,7 +211,8 @@ def main() -> int:
             success = cli.play_command(
                 input_file=args.input,
                 target_host=args.target_host,
-                target_port=args.target_port
+                target_port=args.target_port,
+                packet_indices=args.packet_indices
             )
             return 0 if success else 1
         

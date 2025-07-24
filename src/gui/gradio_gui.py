@@ -185,12 +185,13 @@ class GradioGUI:
         except Exception as e:
             return f"読み込みエラー: {str(e)}", self._format_packet_list()
     
-    def play_packets(self, target_host: str, target_port: str) -> str:
+    def play_packets(self, target_host: str, target_port: str, selected_indices: str = "") -> str:
         """パケットを再生
         
         Args:
             target_host: 送信先ホスト
             target_port: 送信先ポート
+            selected_indices: 選択されたパケットのインデックス（カンマ区切り）
             
         Returns:
             status_message
@@ -209,16 +210,31 @@ class GradioGUI:
             except ValueError:
                 return "エラー: 有効なポート番号を入力してください"
             
+            packets_to_play = self.packets
+            if selected_indices.strip():
+                try:
+                    indices = [int(idx.strip()) - 1 for idx in selected_indices.split(',') if idx.strip()]
+                    indices = [idx for idx in indices if 0 <= idx < len(self.packets)]
+                    if indices:
+                        packets_to_play = [self.packets[idx] for idx in sorted(indices)]
+                    else:
+                        return "エラー: 有効なパケット番号を入力してください"
+                except ValueError:
+                    return "エラー: パケット番号は数字で入力してください（例: 1,3,5）"
+            
             def play_thread():
                 try:
-                    self.player.play_packets(self.packets, (target_host, port_num))
+                    self.player.play_packets(packets_to_play, (target_host, port_num))
                 except Exception as e:
                     print(f"再生エラー: {e}")
             
             threading.Thread(target=play_thread, daemon=True).start()
             
-            packet_count = len(self.packets)
-            return f"再生開始: {packet_count} パケットを {target_host}:{port_num} に送信中"
+            packet_count = len(packets_to_play)
+            if selected_indices.strip():
+                return f"選択再生開始: {packet_count} パケット（選択: {selected_indices}）を {target_host}:{port_num} に送信中"
+            else:
+                return f"全体再生開始: {packet_count} パケットを {target_host}:{port_num} に送信中"
             
         except Exception as e:
             return f"再生エラー: {str(e)}"
@@ -291,7 +307,15 @@ class GradioGUI:
                         value="9999"
                     )
                     
-                    play_btn = gr.Button("▶️ 再生開始", variant="primary")
+                    selected_packets_input = gr.Textbox(
+                        label="選択パケット番号（オプション）",
+                        placeholder="例: 1,3,5 または空白で全て再生",
+                        info="カンマ区切りでパケット番号を指定。空白の場合は全パケットを再生"
+                    )
+                    
+                    with gr.Row():
+                        play_btn = gr.Button("▶️ 再生開始", variant="primary")
+                        play_selected_btn = gr.Button("🎯 選択再生", variant="secondary")
             
             record_btn.click(
                 fn=self.start_recording,
@@ -324,6 +348,12 @@ class GradioGUI:
             play_btn.click(
                 fn=self.play_packets,
                 inputs=[target_host_input, target_port_input],
+                outputs=[status_output]
+            )
+            
+            play_selected_btn.click(
+                fn=self.play_packets,
+                inputs=[target_host_input, target_port_input, selected_packets_input],
                 outputs=[status_output]
             )
             
