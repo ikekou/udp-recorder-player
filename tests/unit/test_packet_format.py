@@ -52,7 +52,7 @@ class TestPacketData:
         """辞書からパケットデータが復元されることをテスト"""
         data_dict = {
             'timestamp': 1234567890.123,
-            'data': '48656c6c6f20555450',  # "Hello UDP" の16進表現
+            'data': '48656c6c6f20554450',  # "Hello UDP" の16進表現
             'source_addr': ["192.168.1.1", 9999],
             'size': 9
         }
