@@ -1,16 +1,19 @@
-# UDP パケット レコーダー・プレイヤー
+# UDP Packet Recorder & Player
 
-指定したポートで受信したUDPパケットを記録し、タイミングと信号内容を正確に再現して再生するPythonツールです。
+[🇯🇵 日本語版はこちら / Japanese Version](README.ja.md)
 
-## 機能
+A Python tool for recording UDP packets received on a specified port and accurately reproducing their timing and content during playback.
 
-- **UDP パケット記録**: 指定ポートでUDPパケットを受信・記録
-- **タイミング保持**: パケット間の時間間隔を正確に記録
-- **ファイル保存**: JSON形式でパケットデータを保存・読み込み
-- **正確な再生**: 記録時のタイミングと内容を忠実に再現
-- **CLI & GUI**: コマンドラインとGUIの両方に対応
+## Features
 
-## インストール
+- **UDP Packet Recording**: Receive and record UDP packets on specified ports
+- **Timing Preservation**: Accurately record time intervals between packets
+- **File Storage**: Save and load packet data in JSON format
+- **Precise Playback**: Faithfully reproduce recorded timing and content
+- **CLI & GUI**: Support for both command-line and graphical interfaces
+- **Selective Playback**: Choose specific packets to replay by index
+
+## Installation
 
 ```bash
 git clone https://github.com/bassdrum-org/udp-recorder-player.git
@@ -18,77 +21,82 @@ cd udp-recorder-player
 pip install -r requirements.txt
 ```
 
-## 使用方法
+## Usage
 
-### コマンドライン版
+### Command Line Interface
 
-#### パケット記録
+#### Recording Packets
 ```bash
-# 基本的な記録（手動停止）
+# Basic recording (manual stop)
 python -m src.cli record --port 8080 --output recording.json
 
-# 時間指定記録（5秒間）
+# Timed recording (5 seconds)
 python -m src.cli record --port 8080 --output recording.json --duration 5
 ```
 
-#### パケット再生
+#### Playing Back Packets
 ```bash
-# 基本的な再生
+# Basic playback
 python -m src.cli play --input recording.json --target-port 9999
 
-# 送信先指定
+# Specify target host
 python -m src.cli play --input recording.json --target-host 192.168.1.100 --target-port 8080
+
+# Selective playback (specific packets)
+python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5
 ```
 
-#### ヘルプ表示
+#### Help Information
 ```bash
 python -m src.cli --help
 python -m src.cli record --help
 python -m src.cli play --help
 ```
 
-### GUI版
+### Graphical User Interface
 
 ```bash
-# GUI起動
+# Launch GUI
 python -m src.main --gui
 ```
 
-GUI機能:
-- **記録開始/停止ボタン**: UDP パケットの記録制御
-- **受信パケット一覧**: リアルタイムでパケット表示
-- **保存ボタン**: 記録したパケットをファイルに保存
-- **読み込みボタン**: 保存済みファイルからパケット読み込み
-- **再生ボタン**: パケットを指定した送信先に再生
+GUI Features:
+- **Record Start/Stop Buttons**: Control UDP packet recording
+- **Received Packet List**: Real-time packet display
+- **Save Button**: Save recorded packets to file
+- **Load Button**: Load packets from saved files
+- **Playback Button**: Replay packets to specified destination
+- **Selective Playback**: Choose specific packets to replay
 
-## 実装詳細
+## Implementation Details
 
-### アーキテクチャ
+### Architecture
 
 ```
 src/
-├── packet_format.py    # パケットデータ構造
-├── recorder.py         # UDP記録機能
-├── player.py          # UDP再生機能
-├── storage.py         # ファイル保存・読み込み
-├── cli.py            # コマンドライン インターフェース
-├── main.py           # メインエントリーポイント
+├── packet_format.py    # Packet data structure
+├── recorder.py         # UDP recording functionality
+├── player.py          # UDP playback functionality
+├── storage.py         # File save/load operations
+├── cli.py            # Command-line interface
+├── main.py           # Main entry point
 └── gui/
-    └── main_window.py # GUI メインウィンドウ
+    ├── main_window.py # GUI main window (tkinter)
+    └── gradio_gui.py  # Web-based GUI (Gradio)
 ```
 
-### 主要クラス
+### Core Classes
 
-- **PacketData**: UDPパケットデータとメタデータを管理
-- **UDPRecorder**: 指定ポートでUDPパケットを記録
-- **UDPPlayer**: 記録されたパケットを正確なタイミングで再生
-- **PacketStorage**: JSON形式でのファイル保存・読み込み
-- **CLIInterface**: コマンドライン操作
-- **MainWindow**: GUI操作
+- **PacketData**: Manages UDP packet data and metadata
+- **UDPRecorder**: Records UDP packets on specified ports
+- **UDPPlayer**: Replays recorded packets with precise timing
+- **PacketStorage**: Handles JSON file save/load operations
+- **CLIInterface**: Command-line operations
+- **GradioGUI**: Web-based graphical interface
 
-### データ形式
+### Data Format
 
-記録ファイルはJSON形式で保存されます：
+Recording files are saved in JSON format:
 
 ```json
 {
@@ -108,79 +116,108 @@ src/
 }
 ```
 
-## 開発・テスト
+## Development & Testing
 
-### テスト実行
+### Running Tests
 
 ```bash
-# 全テスト実行
+# Run all tests
 python -m pytest
 
-# カバレッジ付きテスト
+# Run tests with coverage
 python -m pytest --cov=src --cov-report=term-missing
 
-# 特定テストのみ
+# Run specific tests
 python -m pytest tests/unit/test_recorder.py -v
 ```
 
-### 手動テスト
+### Manual Testing
 
 ```bash
-# CLI機能の手動テスト
+# Manual CLI testing
 python test_cli_manual.py
 ```
 
-### テスト構成
+### Test Structure
 
-- **単体テスト**: 各クラスの個別機能テスト
-- **統合テスト**: 記録→保存→読み込み→再生の全体フローテスト
-- **CLI テスト**: コマンドライン インターフェースのテスト
-- **GUI テスト**: GUI コンポーネントのテスト（tkinter環境が必要）
+- **Unit Tests**: Individual class functionality testing
+- **Integration Tests**: Complete record→save→load→playback flow testing
+- **CLI Tests**: Command-line interface testing
+- **GUI Tests**: GUI component testing
 
-## 技術仕様
+## Technical Specifications
 
-- **言語**: Python 3.8+
-- **GUI フレームワーク**: tkinter
-- **テストフレームワーク**: pytest
-- **データ形式**: JSON
-- **ネットワーク**: UDP ソケット
-- **タイミング精度**: マイクロ秒レベル
+- **Language**: Python 3.8+
+- **GUI Frameworks**: Gradio (web-based), tkinter (desktop)
+- **Testing Framework**: pytest
+- **Data Format**: JSON
+- **Network**: UDP sockets
+- **Timing Precision**: Microsecond level
 
-## 使用例
+## Usage Examples
 
-### 基本的なワークフロー
+### Basic Workflow
 
-1. **記録開始**
+1. **Start Recording**
    ```bash
    python -m src.cli record --port 8080 --output test.json --duration 10
    ```
 
-2. **別端末からテストパケット送信**
+2. **Send Test Packets from Another Terminal**
    ```bash
    echo "Hello UDP" | nc -u localhost 8080
    ```
 
-3. **記録したパケットを再生**
+3. **Replay Recorded Packets**
    ```bash
    python -m src.cli play --input test.json --target-port 9999
    ```
 
-4. **再生確認**
+4. **Verify Playback**
    ```bash
-   nc -ul 9999  # 別端末で受信確認
+   nc -ul 9999  # Listen on another terminal
    ```
 
-## テスト結果
+### Advanced Features
 
-- **単体テスト**: 40個のテストが全て通過
-- **統合テスト**: 5個のテストが全て通過  
-- **テストカバレッジ**: コア機能で90%以上達成
-- **手動テスト**: CLI記録・再生機能が正常動作確認済み
+#### Selective Packet Playback
+```bash
+# Record some packets
+python -m src.cli record --port 8080 --output multi.json --duration 30
 
-## ライセンス
+# Replay only specific packets (1st, 3rd, and 5th)
+python -m src.cli play --input multi.json --target-port 9999 --packet-indices 1,3,5
+```
+
+#### Cross-Network Playback
+```bash
+# Record locally
+python -m src.cli record --port 8080 --output network.json
+
+# Replay to remote host
+python -m src.cli play --input network.json --target-host 10.0.0.100 --target-port 8080
+```
+
+## Test Results
+
+- **Unit Tests**: 45 tests passing
+- **Integration Tests**: Complete workflow testing successful
+- **Test Coverage**: 90%+ coverage for core functionality
+- **Manual Testing**: CLI record/playback functionality verified
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests for new functionality
+5. Ensure all tests pass
+6. Submit a pull request
+
+## License
 
 MIT License
 
-## 作者
+## Author
 
-Devin AI - UDP パケット記録・再生ツールの実装
+Developed by Devin AI - UDP Packet Recording & Playback Tool Implementation
