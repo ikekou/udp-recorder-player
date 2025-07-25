@@ -2,7 +2,7 @@
 
 [🇯🇵 日本語版はこちら / Japanese Version](README.ja.md)
 
-A Python CLI tool for recording UDP packets received on a specified port and accurately reproducing their timing and content during playback.
+A Python tool for recording UDP packets received on a specified port and accurately reproducing their timing and content during playback. Supports both CLI and GUI interfaces.
 
 ## Features
 
@@ -11,6 +11,7 @@ A Python CLI tool for recording UDP packets received on a specified port and acc
 - **File Storage**: Save and load packet data in JSON format with Base64 encoding
 - **Precise Playback**: Faithfully reproduce recorded timing and content
 - **Selective Playback**: Choose specific packets to replay by index
+- **CLI & GUI Interfaces**: Use command-line for automation or GUI for interactive operation
 
 ## Installation
 
@@ -22,7 +23,9 @@ pip install -r requirements.txt
 
 ## Usage
 
-### Recording Packets
+### Command Line Interface (CLI)
+
+#### Recording Packets
 ```bash
 # Basic recording (manual stop with Ctrl+C)
 python -m src.cli record --port 8080 --output recording.json
@@ -36,7 +39,7 @@ python -m src.cli record --port 8080 --output recording.json --verbose
 python -m src.cli record --port 8080 --output recording.json -v
 ```
 
-### Playing Back Packets
+#### Playing Back Packets
 ```bash
 # Basic playback to localhost
 python -m src.cli play --input recording.json --target-port 9999
@@ -48,12 +51,57 @@ python -m src.cli play --input recording.json --target-host 192.168.1.100 --targ
 python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5
 ```
 
-### Help Information
+#### Help Information
 ```bash
 python -m src.cli --help
 python -m src.cli record --help
 python -m src.cli play --help
 ```
+
+### Graphical User Interface (GUI)
+
+Launch the GUI for interactive packet recording and playback:
+
+```bash
+# Launch GUI
+python -m src.main --gui
+```
+
+#### GUI Features
+
+- **Recording Section**:
+  - Port specification input field
+  - Recording duration input (optional - leave blank for manual stop)
+  - Start/Stop recording button
+  - Real-time status display
+
+- **Packet List**:
+  - Real-time display of received packets
+  - Shows packet number, timestamp, source address, size, and data
+  - Auto-scrolling to latest packets
+
+- **File Operations**:
+  - Save recorded packets to JSON file
+  - Load packets from previously saved files
+  - Clear current packet list
+
+- **Playback Section**:
+  - Target host and port specification
+  - Play all packets button
+  - Play selected packets button (select packets from the list first)
+
+- **Log Section**:
+  - Operation history and error messages
+  - Timestamped entries for all actions
+
+#### GUI Usage Workflow
+
+1. **Start Recording**: Enter port number, optionally set duration, click "記録開始"
+2. **Monitor Packets**: Watch incoming packets appear in real-time in the packet list
+3. **Stop Recording**: Click "記録停止" or wait for duration to expire
+4. **Save Data**: Click "保存" to save packets to a JSON file
+5. **Load Data**: Click "読み込み" to load previously saved packets
+6. **Playback**: Set target host/port, select packets (optional), click "全て再生" or "選択再生"
 
 ## Architecture
 
@@ -64,7 +112,10 @@ src/
 ├── player.py          # UDP playback functionality
 ├── storage.py         # File save/load operations
 ├── cli.py            # Command-line interface
-└── main.py           # Main entry point
+├── main.py           # Main entry point
+└── gui/
+    ├── __init__.py     # GUI module init
+    └── main_window.py  # GUI main window (tkinter)
 ```
 
 ### Core Components
