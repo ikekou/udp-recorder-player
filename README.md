@@ -29,6 +29,11 @@ python -m src.cli record --port 8080 --output recording.json
 
 # Timed recording (5 seconds)
 python -m src.cli record --port 8080 --output recording.json --duration 5
+
+# Recording with verbose output (displays received packets in real-time)
+python -m src.cli record --port 8080 --output recording.json --verbose
+# or use short form
+python -m src.cli record --port 8080 --output recording.json -v
 ```
 
 ### Playing Back Packets

@@ -29,6 +29,11 @@ python -m src.cli record --port 8080 --output recording.json
 
 # 時間指定記録（5秒間）
 python -m src.cli record --port 8080 --output recording.json --duration 5
+
+# 詳細表示付き記録（受信パケットをリアルタイムで表示）
+python -m src.cli record --port 8080 --output recording.json --verbose
+# または短縮形
+python -m src.cli record --port 8080 --output recording.json -v
 ```
 
 ### パケット再生
