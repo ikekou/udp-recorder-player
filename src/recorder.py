@@ -6,24 +6,26 @@
 import socket
 import threading
 import time
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Callable
 from .packet_format import PacketData
 
 
 class UDPRecorder:
     """UDP パケット レコーダー"""
     
-    def __init__(self, port: int):
+    def __init__(self, port: int, on_packet_received: Optional[Callable[[PacketData], None]] = None):
         """初期化
         
         Args:
             port: 監視するポート番号
+            on_packet_received: パケット受信時のコールバック関数
         """
         self.port = port
         self.socket: Optional[socket.socket] = None
         self.is_recording = False
         self.packets: List[PacketData] = []
         self._thread: Optional[threading.Thread] = None
+        self.on_packet_received = on_packet_received
     
     def start_recording(self):
         """記録開始"""
@@ -81,6 +83,9 @@ class UDPRecorder:
             size=len(data)
         )
         self.packets.append(packet)
+        
+        if self.on_packet_received:
+            self.on_packet_received(packet)
     
     def get_packets(self) -> List[PacketData]:
         """記録したパケットを取得（コピーを返す）"""

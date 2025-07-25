@@ -6,11 +6,13 @@ UDP レコーダー・プレイヤーのCLI実装
 import argparse
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
 from .recorder import UDPRecorder
 from .player import UDPPlayer
 from .storage import PacketStorage
+from .packet_format import PacketData
 
 
 class CLIInterface:
@@ -22,13 +24,14 @@ class CLIInterface:
         self.player = UDPPlayer()
         self.storage = PacketStorage()
     
-    def record_command(self, port: int, output_file: str, duration: Optional[float] = None) -> bool:
+    def record_command(self, port: int, output_file: str, duration: Optional[float] = None, verbose: bool = False) -> bool:
         """記録コマンド実行
         
         Args:
             port: 監視ポート番号
             output_file: 出力ファイルパス
             duration: 記録時間（秒）。Noneの場合は手動停止
+            verbose: 詳細表示フラグ
             
         Returns:
             成功時True
@@ -39,7 +42,24 @@ class CLIInterface:
         if not (1 <= port <= 65535):
             raise ValueError("Port must be between 1 and 65535")
         
-        self.recorder = UDPRecorder(port=port)
+        def format_packet_display(packet: PacketData) -> None:
+            """パケット情報を表示"""
+            timestamp = datetime.fromtimestamp(packet.timestamp).strftime("%H:%M:%S.%f")[:-3]
+            addr_str = f"{packet.source_addr[0]}:{packet.source_addr[1]}"
+            
+            try:
+                data_preview = packet.data.decode('utf-8', errors='replace')[:50]
+                if len(packet.data) > 50:
+                    data_preview += "..."
+            except:
+                data_preview = packet.data[:20].hex()
+                if len(packet.data) > 20:
+                    data_preview += "..."
+            
+            print(f"[{timestamp}] {addr_str} ({packet.size}B): {data_preview}")
+        
+        callback = format_packet_display if verbose else None
+        self.recorder = UDPRecorder(port=port, on_packet_received=callback)
         
         try:
             print(f"UDP パケット記録を開始します (ポート: {port})")
@@ -153,6 +173,11 @@ def create_parser() -> argparse.ArgumentParser:
         type=float,
         help='記録時間（秒）。指定しない場合は手動停止'
     )
+    record_parser.add_argument(
+        '--verbose', '-v',
+        action='store_true',
+        help='受信したパケットをリアルタイムで表示'
+    )
     
     play_parser = subparsers.add_parser('play', help='記録したパケットを再生')
     play_parser.add_argument(
@@ -203,7 +228,8 @@ def main() -> int:
             success = cli.record_command(
                 port=args.port,
                 output_file=args.output,
-                duration=args.duration
+                duration=args.duration,
+                verbose=args.verbose
             )
             return 0 if success else 1
             
