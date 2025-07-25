@@ -1,0 +1,90 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Overview
+
+This is a Python tool for recording and playing back UDP packets with precise timing preservation. The tool is CLI-only after refactoring to remove GUI dependencies.
+
+## Common Commands
+
+### Running the Tool
+```bash
+# Record UDP packets
+python -m src.cli record --port 8080 --output recording.json
+python -m src.cli record --port 8080 --output recording.json --duration 5  # 5-second recording
+
+# Play back recorded packets
+python -m src.cli play --input recording.json --target-port 9999
+python -m src.cli play --input recording.json --target-host 192.168.1.100 --target-port 8080
+python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5  # Selective playback
+```
+
+### Testing
+```bash
+# Run all tests
+python -m pytest
+
+# Run tests with coverage
+python -m pytest --cov=src --cov-report=term-missing
+
+# Run specific test module
+python -m pytest tests/unit/test_recorder.py -v
+
+# Run integration tests
+python -m pytest tests/integration/ -v
+```
+
+### Development
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Manual testing script
+python test_cli_manual.py
+```
+
+## Architecture
+
+The codebase follows a modular architecture with clear separation of concerns:
+
+### Core Components
+- **`src/packet_format.py`**: Defines the `PacketData` dataclass that represents UDP packet structure with timestamp, data, source address, and size
+- **`src/recorder.py`**: Implements `UDPRecorder` class that listens on a specified port and captures incoming UDP packets with microsecond-precision timestamps
+- **`src/player.py`**: Implements `UDPPlayer` class that replays recorded packets maintaining the original timing intervals between packets
+- **`src/storage.py`**: Implements `PacketStorage` class for JSON serialization/deserialization of packet data with Base64 encoding for binary data
+
+### Entry Points
+- **`src/main.py`**: Simple entry point that delegates to CLI
+- **`src/cli.py`**: Command-line interface implementation using argparse, provides `record` and `play` subcommands
+
+### Data Flow
+1. **Recording**: UDP packets → `UDPRecorder` → `PacketData` objects → `PacketStorage` → JSON file
+2. **Playback**: JSON file → `PacketStorage` → `PacketData` objects → `UDPPlayer` → UDP packets
+
+### JSON Storage Format
+```json
+{
+  "metadata": {
+    "version": "1.0.0",
+    "saved_at": <unix_timestamp>,
+    "packet_count": <number>
+  },
+  "packets": [
+    {
+      "timestamp": <unix_timestamp>,
+      "data": "<base64_encoded_data>",
+      "source_addr": ["<ip>", <port>],
+      "size": <bytes>
+    }
+  ]
+}
+```
+
+## Important Notes
+
+- The tool operates on UDP protocol only
+- Timing precision is at microsecond level using `time.perf_counter()`
+- All packet data is Base64-encoded when stored in JSON
+- The recorder runs in a separate thread to avoid blocking packet reception
+- Tests use helper utilities in `tests/helpers/` for UDP server simulation and timing verification
