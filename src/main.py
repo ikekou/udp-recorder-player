@@ -16,7 +16,7 @@ def main():
         try:
             from .gui.gradio_gui import GradioGUI
             app = GradioGUI()
-            app.launch(share=False, server_name="127.0.0.1", server_port=7860)
+            app.launch(share=False, server_name="127.0.0.1", server_port=7860, inbrowser=True)
             return 0
         except ImportError as e:
             print(f"GUI dependencies not available: {e}")
