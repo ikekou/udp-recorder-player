@@ -76,6 +76,19 @@ class UDPPlayer:
                         break  # 待機中に停止要求
                 
                 self.socket.sendto(packet.data, target)
+                
+                # 送信したパケットデータを表示
+                try:
+                    decoded_data = packet.data.decode('utf-8')
+                    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(packet.timestamp))}] "
+                          f"Sent to {target[0]}:{target[1]}: {decoded_data}")
+                except UnicodeDecodeError:
+                    # バイナリデータの場合は16進数で表示
+                    hex_data = packet.data.hex()
+                    if len(hex_data) > 60:
+                        hex_data = hex_data[:60] + "..."
+                    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(packet.timestamp))}] "
+                          f"Sent to {target[0]}:{target[1]}: (binary) {hex_data}")
         
         finally:
             if self.socket:
