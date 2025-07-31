@@ -6,6 +6,7 @@ TDD: 失敗するテストから開始
 import pytest
 import sys
 import io
+import re
 from unittest.mock import patch, MagicMock
 from src.cli import CLIInterface, main
 
@@ -168,3 +169,30 @@ class TestMainFunction:
         assert "usage:" in output.lower()
         assert "record" in output.lower()
         assert "play" in output.lower()
+    
+    def test_main_record_without_output_file(self, tmp_path):
+        """--output を指定しない場合、自動でファイル名が生成されることをテスト"""
+        test_args = [
+            'udp-recorder',
+            'record',
+            '--port', '8080',
+            '--duration', '0.1'
+        ]
+        
+        with patch.object(sys, 'argv', test_args):
+            with patch('builtins.input', side_effect=['', '']):
+                with patch('time.sleep'):
+                    with patch('src.cli.CLIInterface.record_command') as mock_record:
+                        mock_record.return_value = True
+                        result = main()
+        
+        assert result == 0
+        mock_record.assert_called_once()
+        
+        # 自動生成されたファイル名を確認
+        call_args = mock_record.call_args[1]
+        output_file = call_args['output_file']
+        
+        # ファイル名がタイムスタンプ形式であることを確認
+        timestamp_pattern = r'^udp_recording_\d{8}_\d{6}\.json$'
+        assert re.match(timestamp_pattern, output_file), f"Expected timestamp pattern, got: {output_file}"
