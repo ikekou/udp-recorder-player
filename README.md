@@ -2,16 +2,17 @@
 
 [🇯🇵 日本語版はこちら / Japanese Version](README.ja.md)
 
-A Python tool for recording UDP packets received on a specified port and accurately reproducing their timing and content during playback. Supports both CLI and GUI interfaces.
+A Python tool for recording and playing back UDP packets with precise timing preservation. Supports both CLI and browser-based GUI interfaces.
 
 ## Features
 
-- **UDP Packet Recording**: Receive and record UDP packets on specified ports
-- **Timing Preservation**: Accurately record time intervals between packets with microsecond precision
-- **File Storage**: Save and load packet data in JSON format with Base64 encoding
-- **Precise Playback**: Faithfully reproduce recorded timing and content
-- **Selective Playback**: Choose specific packets to replay by index
-- **CLI & GUI Interfaces**: Use command-line for automation or GUI for interactive operation
+- **UDP Packet Recording**: Capture packets on specified ports with microsecond-precision timestamps
+- **Timing Preservation**: Maintain exact time intervals between packets during playback
+- **Selective Playback**: Replay specific packets by index
+- **JSON Storage**: Save/load recordings with Base64-encoded packet data
+- **Cross-network Support**: Playback to any host and port
+- **Browser-based GUI**: Interactive web interface for easy recording and playback
+- **CLI Interface**: Command-line interface for automation and scripting
 
 ## Installation
 
@@ -37,6 +38,10 @@ python -m src.cli record --port 8080 --output recording.json --duration 5
 python -m src.cli record --port 8080 --output recording.json --verbose
 # or use short form
 python -m src.cli record --port 8080 --output recording.json -v
+
+# Auto-generate filename with timestamp
+python -m src.cli record --port 8080
+# Example: saves as udp_recording_20241225_123456.json
 ```
 
 #### Playing Back Packets
@@ -58,50 +63,22 @@ python -m src.cli record --help
 python -m src.cli play --help
 ```
 
-### Graphical User Interface (GUI)
+### Browser-based GUI
 
 Launch the GUI for interactive packet recording and playback:
 
 ```bash
-# Launch GUI
+# Launch GUI (automatically opens browser)
 python -m src.main --gui
 ```
 
-#### GUI Features
+The GUI provides:
+- Real-time packet monitoring during recording
+- Visual packet list with timestamps and data
+- Easy file save/load operations
+- Selective packet playback
+- Operation logs and status updates
 
-- **Recording Section**:
-  - Port specification input field
-  - Recording duration input (optional - leave blank for manual stop)
-  - Start/Stop recording button
-  - Real-time status display
-
-- **Packet List**:
-  - Real-time display of received packets
-  - Shows packet number, timestamp, source address, size, and data
-  - Auto-scrolling to latest packets
-
-- **File Operations**:
-  - Save recorded packets to JSON file
-  - Load packets from previously saved files
-  - Clear current packet list
-
-- **Playback Section**:
-  - Target host and port specification
-  - Play all packets button
-  - Play selected packets button (select packets from the list first)
-
-- **Log Section**:
-  - Operation history and error messages
-  - Timestamped entries for all actions
-
-#### GUI Usage Workflow
-
-1. **Start Recording**: Enter port number, optionally set duration, click "記録開始"
-2. **Monitor Packets**: Watch incoming packets appear in real-time in the packet list
-3. **Stop Recording**: Click "記録停止" or wait for duration to expire
-4. **Save Data**: Click "保存" to save packets to a JSON file
-5. **Load Data**: Click "読み込み" to load previously saved packets
-6. **Playback**: Set target host/port, select packets (optional), click "全て再生" or "選択再生"
 
 ## Architecture
 
@@ -114,63 +91,19 @@ src/
 ├── cli.py            # Command-line interface
 ├── main.py           # Main entry point
 └── gui/
-    ├── __init__.py     # GUI module init
-    └── main_window.py  # GUI main window (tkinter)
+    └── gradio_gui.py  # Browser-based GUI
 ```
 
-### Core Components
-
-- **PacketData**: Data class representing UDP packet with timestamp, data, source address, and size
-- **UDPRecorder**: Records UDP packets on specified ports with microsecond-precision timestamps
-- **UDPPlayer**: Replays recorded packets maintaining original timing intervals
-- **PacketStorage**: Handles JSON serialization/deserialization with Base64 encoding for binary data
-
-### Data Format
-
-Recording files are saved in JSON format:
-
-```json
-{
-  "metadata": {
-    "version": "1.0.0",
-    "saved_at": 1642678800.123,
-    "packet_count": 3
-  },
-  "packets": [
-    {
-      "timestamp": 1642678800.123,
-      "data": "SGVsbG8gVURQ",
-      "source_addr": ["192.168.1.100", 8080],
-      "size": 8
-    }
-  ]
-}
-```
-
-## Testing
-
-### Running Tests
+## Quick Start
 
 ```bash
-# Run all tests
-python -m pytest
+# Record UDP packets on port 8080
+python -m src.cli record --port 8080 --output recording.json
 
-# Run tests with coverage
-python -m pytest --cov=src --cov-report=term-missing
-
-# Run specific test module
-python -m pytest tests/unit/test_recorder.py -v
-
-# Run integration tests
-python -m pytest tests/integration/ -v
+# Play back recorded packets to port 9999
+python -m src.cli play --input recording.json --target-port 9999
 ```
 
-### Manual Testing
-
-```bash
-# Manual CLI testing script
-python test_cli_manual.py
-```
 
 ## Requirements
 
@@ -179,39 +112,29 @@ python test_cli_manual.py
 
 ## Examples
 
-### Basic Usage
+### Testing with netcat
 
-1. **Start Recording**
-   ```bash
-   python -m src.cli record --port 8080 --output test.json --duration 10
-   ```
-
-2. **Send Test Packets** (from another terminal)
-   ```bash
-   echo "Hello UDP" | nc -u localhost 8080
-   ```
-
-3. **Replay Recorded Packets**
-   ```bash
-   python -m src.cli play --input test.json --target-port 9999
-   ```
-
-4. **Verify Playback** (in another terminal)
-   ```bash
-   nc -ul 9999
-   ```
-
-### Advanced Usage
-
-#### Selective Packet Playback
 ```bash
-# Replay only specific packets (1st, 3rd, and 5th)
-python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5
+# Terminal 1: Start recording
+python -m src.cli record --port 8080 --output test.json --duration 10
+
+# Terminal 2: Send test packets
+echo "Hello UDP" | nc -u localhost 8080
+
+# Terminal 3: Listen for playback
+nc -ul 9999
+
+# Terminal 1: Replay packets
+python -m src.cli play --input test.json --target-port 9999
 ```
 
-#### Cross-Network Playback
+### Advanced Features
+
 ```bash
-# Replay to remote host
+# Selective playback (packets 1, 3, 5)
+python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5
+
+# Cross-network playback
 python -m src.cli play --input recording.json --target-host 10.0.0.100 --target-port 8080
 ```
 

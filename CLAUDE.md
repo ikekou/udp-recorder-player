@@ -4,11 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a Python tool for recording and playing back UDP packets with precise timing preservation. The tool is CLI-only after refactoring to remove GUI dependencies.
+This is a Python tool for recording and playing back UDP packets with precise timing preservation. The tool supports both CLI and browser-based GUI interfaces.
 
 ## Common Commands
 
 ### Running the Tool
+
+#### CLI Mode
 ```bash
 # Record UDP packets
 python -m src.cli record --port 8080 --output recording.json
@@ -18,6 +20,12 @@ python -m src.cli record --port 8080 --output recording.json --duration 5  # 5-s
 python -m src.cli play --input recording.json --target-port 9999
 python -m src.cli play --input recording.json --target-host 192.168.1.100 --target-port 8080
 python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5  # Selective playback
+```
+
+#### GUI Mode
+```bash
+# Launch browser-based GUI
+python -m src.main --gui
 ```
 
 ### Testing
