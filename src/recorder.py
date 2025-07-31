@@ -33,7 +33,7 @@ class UDPRecorder:
             raise RuntimeError("Already recording")
         
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.socket.bind(('localhost', self.port))
+        self.socket.bind(('', self.port))  # すべてのインターフェースで受信
         self.socket.settimeout(0.1)  # ノンブロッキング受信用
         
         self.is_recording = True

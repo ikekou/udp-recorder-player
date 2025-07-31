@@ -6,6 +6,7 @@ UDP レコーダー・プレイヤーのCLI実装
 import argparse
 import sys
 import time
+import json
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -48,10 +49,23 @@ class CLIInterface:
             addr_str = f"{packet.source_addr[0]}:{packet.source_addr[1]}"
             
             try:
-                data_preview = packet.data.decode('utf-8', errors='replace')[:50]
-                if len(packet.data) > 50:
-                    data_preview += "..."
-            except:
+                # UTF-8でデコードを試みる
+                decoded_str = packet.data.decode('utf-8')
+                
+                # JSONとしてパースを試みる
+                try:
+                    json_data = json.loads(decoded_str)
+                    # JSONを1行で表示（改行を削除）
+                    data_preview = json.dumps(json_data, ensure_ascii=False, separators=(',', ':'))
+                    if len(data_preview) > 100:
+                        data_preview = data_preview[:100] + "..."
+                except json.JSONDecodeError:
+                    # JSONではない場合は通常の文字列として表示
+                    data_preview = decoded_str[:50]
+                    if len(decoded_str) > 50:
+                        data_preview += "..."
+            except UnicodeDecodeError:
+                # バイナリデータの場合は16進数表示
                 data_preview = packet.data[:20].hex()
                 if len(packet.data) > 20:
                     data_preview += "..."
@@ -74,6 +88,14 @@ class CLIInterface:
                     input("記録中... (Enterキーで停止)")
                 except KeyboardInterrupt:
                     print("\n記録を停止します...")
+                except EOFError:
+                    # 非対話環境では無限に待機（Ctrl+Cで停止）
+                    print("記録中... (Ctrl+C で停止)")
+                    try:
+                        while True:
+                            time.sleep(1)
+                    except KeyboardInterrupt:
+                        print("\n記録を停止します...")
             
             self.recorder.stop_recording()
             
@@ -165,8 +187,7 @@ def create_parser() -> argparse.ArgumentParser:
     record_parser.add_argument(
         '--output', '-o',
         type=str,
-        required=True,
-        help='出力ファイルパス'
+        help='出力ファイルパス（指定しない場合は自動でタイムスタンプ付きファイル名を生成）'
     )
     record_parser.add_argument(
         '--duration', '-d',
@@ -225,9 +246,15 @@ def main() -> int:
         cli = CLIInterface()
         
         if args.command == 'record':
+            output_file = args.output
+            if not output_file:
+                # タイムスタンプベースのファイル名を自動生成
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                output_file = f"udp_recording_{timestamp}.json"
+            
             success = cli.record_command(
                 port=args.port,
-                output_file=args.output,
+                output_file=output_file,
                 duration=args.duration,
                 verbose=args.verbose
             )
