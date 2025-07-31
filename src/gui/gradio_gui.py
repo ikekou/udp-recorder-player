@@ -52,9 +52,9 @@ class GradioGUI:
         return "\n".join(self.log_messages)
         
     def format_packets_display(self) -> str:
-        """パケット一覧を表示用フォーマットに変換"""
+        """Format packet list for display"""
         if not self.packets:
-            return "パケットがありません"
+            return "No packets captured yet"
             
         lines = ["No. | Time       | Source           | Size | Data"]
         lines.append("-" * 60)
@@ -64,7 +64,7 @@ class GradioGUI:
             source = f"{packet.source_addr[0]}:{packet.source_addr[1]}"
             size = f"{packet.size}B"
             
-            # データを表示用に変換
+            # Convert data for display
             try:
                 data_str = packet.data.decode('utf-8', errors='replace')
                 if len(data_str) > 30:
@@ -89,44 +89,44 @@ class GradioGUI:
     def start_recording(self, port: int, duration: str) -> Tuple[str, str, str]:
         """記録開始"""
         try:
-            # 入力値のバリデーション
+            # Input validation
             if port is None:
-                raise ValueError("ポート番号を入力してください")
+                raise ValueError("Please enter a port number")
             if not isinstance(port, (int, float)):
-                raise ValueError("ポート番号は数値で入力してください")
+                raise ValueError("Port number must be numeric")
             if not (1 <= int(port) <= 65535):
-                raise ValueError("ポートは1-65535の範囲で入力してください")
+                raise ValueError("Port must be between 1-65535")
                 
             port = int(port)
             duration_val = None
             if duration and duration.strip():
                 duration_val = float(duration.strip())
                 if duration_val <= 0:
-                    raise ValueError("記録時間は正の数で入力してください")
+                    raise ValueError("Duration must be a positive number")
                     
         except (ValueError, TypeError) as e:
-            error_msg = f"入力エラー: {str(e)}"
+            error_msg = f"Input error: {str(e)}"
             log_output = self.log_message(error_msg)
-            return "記録開始", "エラー", log_output
+            return "● REC", "Error", log_output
         except Exception as e:
-            error_msg = f"予期しないエラー: {str(e)}"
+            error_msg = f"Unexpected error: {str(e)}"
             log_output = self.log_message(error_msg)
-            return "記録開始", "エラー", log_output
+            return "● REC", "Error", log_output
             
         try:
-            # パケット受信コールバック
+            # Packet reception callback
             def packet_callback(packet: PacketData):
                 try:
                     self.packets.append(packet)
                 except Exception as e:
-                    self.log_message(f"パケット処理エラー: {e}")
+                    self.log_message(f"Packet processing error: {e}")
             
             self.recorder = UDPRecorder(port, packet_callback)
             self.is_recording = True
             self.current_port = port
             self.current_duration = duration
             
-            # 記録スレッド開始
+            # Start recording thread
             self.recording_thread = threading.Thread(
                 target=self._recording_worker,
                 args=(duration_val,),
@@ -134,17 +134,17 @@ class GradioGUI:
             )
             self.recording_thread.start()
             
-            status_msg = f"記録中 (ポート {port})"
-            log_msg = f"記録開始: ポート {port}" + (f", {duration_val}秒間" if duration_val else "")
+            status_msg = f"Recording on port {port}"
+            log_msg = f"Recording started: port {port}" + (f", {duration_val}s duration" if duration_val else "")
             log_output = self.log_message(log_msg)
             
-            return "記録停止", status_msg, log_output
+            return "⏹ STOP", status_msg, log_output
             
         except Exception as e:
-            error_msg = f"記録開始エラー: {str(e)}"
+            error_msg = f"Recording start error: {str(e)}"
             log_output = self.log_message(error_msg)
             self.is_recording = False
-            return "記録開始", "エラー", log_output
+            return "● REC", "Error", log_output
         
     def _recording_worker(self, duration: Optional[float]):
         """記録ワーカー"""
@@ -185,24 +185,24 @@ class GradioGUI:
         self.is_recording = False
         
     def stop_recording(self) -> Tuple[str, str, str]:
-        """記録停止"""
+        """Stop recording"""
         self._stop_recording_internal()
         
         packet_count = len(self.packets)
-        status_msg = "待機中"
-        log_msg = f"記録停止: {packet_count}個のパケットを記録"
+        status_msg = "Ready"
+        log_msg = f"Recording stopped: {packet_count} packets captured"
         log_output = self.log_message(log_msg)
         
-        return "記録開始", status_msg, log_output
+        return "● REC", status_msg, log_output
         
     def get_status(self) -> Tuple[str, str, str]:
-        """現在の状態を取得"""
+        """Get current status"""
         if self.is_recording:
-            button_text = "記録停止"
-            status_text = f"記録中 (ポート {self.current_port})"
+            button_text = "⏹ STOP"
+            status_text = f"Recording on port {self.current_port}"
         else:
-            button_text = "記録開始"
-            status_text = "待機中"
+            button_text = "● REC"
+            status_text = "Ready"
             
         packets_display = self.format_packets_display()
         log_output = "\n".join(self.log_messages)
@@ -210,29 +210,29 @@ class GradioGUI:
         return button_text, status_text, packets_display, log_output
         
     def save_packets(self) -> str:
-        """パケットをファイルに保存"""
+        """Save packets to file"""
         if not self.packets:
-            log_output = self.log_message("警告: 保存するパケットがありません")
+            log_output = self.log_message("Warning: No packets to save")
             return log_output
             
         try:
-            # 一時ファイルに保存
+            # Save to temporary file
             with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
                 self.storage.save_packets(f.name, self.packets)
                 temp_path = f.name
                 
-            # ファイル内容を読み取り
+            # Read file content
             with open(temp_path, 'r') as f:
                 file_content = f.read()
                 
-            # 一時ファイルを削除
+            # Delete temporary file
             os.unlink(temp_path)
             
-            log_output = self.log_message(f"保存準備完了: {len(self.packets)}個のパケット")
+            log_output = self.log_message(f"Save ready: {len(self.packets)} packets")
             return log_output
             
         except Exception as e:
-            log_output = self.log_message(f"保存エラー: {e}")
+            log_output = self.log_message(f"Save error: {e}")
             return log_output
             
     def create_download_file(self) -> Optional[str]:
@@ -347,64 +347,161 @@ class GradioGUI:
             self.log_message(f"再生エラー: {e}")
             
     def create_interface(self) -> gr.Blocks:
-        """Gradioインターフェースを作成"""
-        with gr.Blocks(title="UDP Packet Recorder & Player", theme=gr.themes.Soft()) as interface:
-            gr.Markdown("# UDP パケット レコーダー・プレイヤー")
-            gr.Markdown("UDPパケットの記録・再生を行うWebベースのツールです。")
+        """Create Gradio interface"""
+        # Custom CSS for cool minimal design
+        css = """
+        .gradio-container {
+            max-width: 1200px !important;
+            margin: auto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        }
+        .dark {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%) !important;
+        }
+        .block {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-radius: 15px !important;
+            border: none !important;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+            backdrop-filter: blur(10px) !important;
+        }
+        .tabs {
+            background: transparent !important;
+        }
+        .tab-nav {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-radius: 10px !important;
+            border: none !important;
+        }
+        .selected {
+            background: rgba(255, 255, 255, 0.9) !important;
+            color: #2c3e50 !important;
+        }
+        """
+        
+        with gr.Blocks(
+            title="UDP Packet Recorder", 
+            theme=gr.themes.Glass(), 
+            css=css
+        ) as interface:
             
+            # Header with minimal design
             with gr.Row():
-                with gr.Column(scale=1):
-                    # 記録セクション
-                    gr.Markdown("## 記録")
-                    with gr.Row():
-                        port_input = gr.Number(label="ポート", value=8080, precision=0, minimum=1, maximum=65535)
-                        duration_input = gr.Textbox(label="記録時間(秒)", placeholder="空白=手動停止", value="")
-                    
-                    record_button = gr.Button("記録開始", variant="primary")
-                    status_text = gr.Textbox(label="状態", value="待機中", interactive=False)
-                    
-                    # ファイル操作セクション
-                    gr.Markdown("## ファイル操作")
-                    with gr.Row():
-                        save_button = gr.Button("保存")
-                        download_file = gr.File(label="ダウンロード", interactive=False)
-                    
-                    with gr.Row():
-                        upload_file = gr.File(label="読み込み", file_types=[".json"])
-                        clear_button = gr.Button("クリア")
-                    
-                    # 再生セクション
-                    gr.Markdown("## 再生")
-                    with gr.Row():
-                        target_host_input = gr.Textbox(label="送信先ホスト", value="127.0.0.1")
-                        target_port_input = gr.Number(label="送信先ポート", value=9999, precision=0, minimum=1, maximum=65535)
-                    
-                    with gr.Row():
-                        play_all_button = gr.Button("全て再生")
-                        play_selected_button = gr.Button("選択再生")
-                    
-                    packet_indices_input = gr.Textbox(label="パケットインデックス", placeholder="例: 1,3,5", value="")
-                    
-                with gr.Column(scale=2):
-                    # パケット一覧
-                    gr.Markdown("## 受信パケット")
-                    packets_display = gr.Textbox(
-                        label="パケット一覧", 
-                        value="パケットがありません",
-                        lines=15,
-                        max_lines=20,
-                        interactive=False
+                gr.Markdown(
+                    "# 📡 UDP Packet Recorder", 
+                    elem_classes="header"
+                )
+            
+            # Minimal recording controls
+            with gr.Row():
+                with gr.Column():
+                    port_input = gr.Number(
+                        label="Port", 
+                        value=8080, 
+                        precision=0, 
+                        minimum=1, 
+                        maximum=65535,
+                        container=False
                     )
-                    refresh_button = gr.Button("更新")
-                    
-                    # ログ
-                    gr.Markdown("## ログ")
-                    log_display = gr.Textbox(
-                        label="ログ", 
+                with gr.Column():
+                    duration_input = gr.Textbox(
+                        label="Duration (s)", 
+                        placeholder="empty = manual stop", 
                         value="",
+                        container=False
+                    )
+                with gr.Column():
+                    record_button = gr.Button(
+                        "● REC", 
+                        variant="primary",
+                        size="lg"
+                    )
+            
+            # Status indicator
+            status_text = gr.Textbox(
+                label="Status", 
+                value="Ready", 
+                interactive=False, 
+                container=False
+            )
+            
+            # Clean tabbed interface
+            with gr.Tabs():
+                with gr.TabItem("📊 Packets"):
+                    packets_display = gr.Textbox(
+                        value="No packets captured yet",
                         lines=10,
                         max_lines=15,
-                        interactive=False
+                        interactive=False,
+                        show_label=False
+                    )
+                    with gr.Row():
+                        refresh_button = gr.Button("🔄 Refresh", size="sm")
+                        gr.HTML("")  # Spacer
+                
+                with gr.TabItem("💾 Files"):
+                    with gr.Row():
+                        save_button = gr.Button("💾 Save", variant="secondary")
+                        clear_button = gr.Button("🗑️ Clear", variant="stop")
+                    
+                    with gr.Row():
+                        download_file = gr.File(
+                            label="Download", 
+                            interactive=False, 
+                            container=False,
+                            scale=1
+                        )
+                        upload_file = gr.File(
+                            label="Upload", 
+                            file_types=[".json"], 
+                            container=False,
+                            scale=1
+                        )
+                
+                with gr.TabItem("▶️ Playback"):
+                    with gr.Row():
+                        target_host_input = gr.Textbox(
+                            label="Target Host", 
+                            value="127.0.0.1", 
+                            scale=2,
+                            container=False
+                        )
+                        target_port_input = gr.Number(
+                            label="Target Port", 
+                            value=9999, 
+                            precision=0, 
+                            minimum=1, 
+                            maximum=65535, 
+                            scale=1,
+                            container=False
+                        )
+                    
+                    packet_indices_input = gr.Textbox(
+                        label="Packet Indices", 
+                        placeholder="e.g., 1,3,5", 
+                        value="",
+                        container=False
+                    )
+                    
+                    with gr.Row():
+                        play_all_button = gr.Button(
+                            "▶️ Play All", 
+                            variant="secondary", 
+                            scale=1
+                        )
+                        play_selected_button = gr.Button(
+                            "🎯 Play Selected", 
+                            variant="secondary", 
+                            scale=1
+                        )
+                
+                with gr.TabItem("📝 Console"):
+                    log_display = gr.Textbox(
+                        value="",
+                        lines=8,
+                        max_lines=12,
+                        interactive=False,
+                        show_label=False
                     )
             
             # イベントハンドラ
