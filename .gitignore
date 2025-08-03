@@ -37,15 +37,23 @@ env/
 .DS_Store
 Thumbs.db
 
-# UDP recording files (auto-generated)
-udp_recording_*.json
+# Recordings & app output
+recordings/
+*.pcap
+udp_recording*.json
+recording*.json
 
 # Test coverage
 .coverage
 htmlcov/
 .pytest_cache/
+.tox/
 
 # Temporary files
 *.tmp
 *.bak
-recording.json
+
+# Secrets
+.env
+*.key
+*.pem
