@@ -48,8 +48,26 @@ python -m pytest tests/integration/ -v
 # Install dependencies
 pip install -r requirements.txt
 
+# Install development dependencies (includes linting, formatting, testing tools)
+pip install -r requirements-dev.txt
+
+# Code formatting with black
+black src/ tests/
+
+# Linting with flake8
+flake8 src/ tests/
+
+# Type checking with mypy
+mypy src/
+
 # Manual testing script
-python test_cli_manual.py
+python examples/test_cli_manual.py
+
+# Check GUI options
+python examples/check_gui_options.py
+
+# Test gradio GUI
+python examples/test_gradio_gui.py
 ```
 
 ## Architecture
@@ -61,10 +79,15 @@ The codebase follows a modular architecture with clear separation of concerns:
 - **`src/recorder.py`**: Implements `UDPRecorder` class that listens on a specified port and captures incoming UDP packets with microsecond-precision timestamps
 - **`src/player.py`**: Implements `UDPPlayer` class that replays recorded packets maintaining the original timing intervals between packets
 - **`src/storage.py`**: Implements `PacketStorage` class for JSON serialization/deserialization of packet data with Base64 encoding for binary data
+- **`src/viewer.py`**: Implements packet viewing functionality including GUI-based packet editor
 
 ### Entry Points
-- **`src/main.py`**: Simple entry point that delegates to CLI
-- **`src/cli.py`**: Command-line interface implementation using argparse, provides `record` and `play` subcommands
+- **`src/main.py`**: Main entry point that supports both CLI and GUI modes via `--gui` flag
+- **`src/cli.py`**: Command-line interface implementation using argparse, provides `record`, `play`, and `view` subcommands
+
+### GUI Components
+- **`src/gui/gradio_gui.py`**: Browser-based GUI using Gradio framework for interactive packet recording, viewing, and playback
+- **`src/gui/main_window.py`**: Additional GUI window implementation
 
 ### Data Flow
 1. **Recording**: UDP packets → `UDPRecorder` → `PacketData` objects → `PacketStorage` → JSON file
@@ -89,6 +112,22 @@ The codebase follows a modular architecture with clear separation of concerns:
 }
 ```
 
+## Test Configuration
+
+The project uses pytest with the following configuration (pytest.ini):
+- Code coverage requirement: 90% minimum
+- Test timeout: 30 seconds
+- Coverage reports in HTML and terminal formats
+- Test markers: `unit`, `integration`, `gui`, `slow`
+
+```bash
+# Run tests with specific markers
+python -m pytest -m unit          # Unit tests only
+python -m pytest -m integration   # Integration tests only  
+python -m pytest -m gui          # GUI tests only
+python -m pytest -m "not slow"   # Skip slow tests
+```
+
 ## Important Notes
 
 - The tool operates on UDP protocol only
@@ -96,3 +135,5 @@ The codebase follows a modular architecture with clear separation of concerns:
 - All packet data is Base64-encoded when stored in JSON
 - The recorder runs in a separate thread to avoid blocking packet reception
 - Tests use helper utilities in `tests/helpers/` for UDP server simulation and timing verification
+- GUI mode requires Gradio dependency and launches on localhost:7860
+- Example scripts in `examples/` directory provide manual testing capabilities
