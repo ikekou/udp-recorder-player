@@ -68,11 +68,10 @@ The codebase follows a modular architecture with clear separation of concerns:
 - **`src/recorder.py`**: Implements `UDPRecorder` class that listens on a specified port and captures incoming UDP packets with microsecond-precision timestamps
 - **`src/player.py`**: Implements `UDPPlayer` class that replays recorded packets maintaining the original timing intervals between packets
 - **`src/storage.py`**: Implements `PacketStorage` class for JSON serialization/deserialization of packet data with Base64 encoding for binary data
-- **`src/viewer.py`**: Implements packet viewing functionality for CLI
 
 ### Entry Points
 - **`src/main.py`**: Main entry point for CLI interface
-- **`src/cli.py`**: Command-line interface implementation using argparse, provides `record`, `play`, and `view` subcommands
+- **`src/cli.py`**: Command-line interface implementation using argparse, provides `record` and `play` subcommands
 
 ### Data Flow
 1. **Recording**: UDP packets → `UDPRecorder` → `PacketData` objects → `PacketStorage` → JSON file
@@ -103,13 +102,12 @@ The project uses pytest with the following configuration (pytest.ini):
 - Code coverage requirement: 90% minimum
 - Test timeout: 30 seconds
 - Coverage reports in HTML and terminal formats
-- Test markers: `unit`, `integration`, `gui`, `slow`
+- Test markers: `unit`, `integration`, `slow`
 
 ```bash
 # Run tests with specific markers
 python -m pytest -m unit          # Unit tests only
 python -m pytest -m integration   # Integration tests only  
-python -m pytest -m gui          # GUI tests only
 python -m pytest -m "not slow"   # Skip slow tests
 ```
 
@@ -135,6 +133,7 @@ python -m pytest -m "not slow"   # Skip slow tests
 3. ✅ 時刻は24時間形式（例: 23:51 → 2351）
 4. ✅ 説明部分は英語でハイフン区切り
 5. ✅ ファイル作成前にパスを再確認
+6. ✅ **作業ログの内容は必ず日本語で記述する**
 
 ### 命名例
 ```
@@ -150,6 +149,7 @@ python -m pytest -m "not slow"   # Skip slow tests
 ```
 
 ### Documentation Standards
+- **すべての作業ログは日本語で記述する** (All work logs must be written in Japanese)
 - Record all major changes: code modifications, refactoring, feature additions/removals
 - Include: changes made, reasoning, before/after comparisons, testing results
 - Document command history, file changes, and impact analysis

@@ -91,8 +91,7 @@ src/
 ├── player.py          # UDP playback functionality
 ├── storage.py         # File save/load operations
 ├── cli.py            # Command-line interface
-├── main.py           # Main entry point
-└── viewer.py          # Packet viewing functionality
+└── main.py           # Main entry point
 ```
 
 

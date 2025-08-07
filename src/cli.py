@@ -14,7 +14,6 @@ from .recorder import UDPRecorder
 from .player import UDPPlayer
 from .storage import PacketStorage
 from .packet_format import PacketData
-from .viewer import PacketViewer
 
 
 class CLIInterface:
@@ -25,7 +24,6 @@ class CLIInterface:
         self.recorder = None
         self.player = UDPPlayer()
         self.storage = PacketStorage()
-        self.viewer = PacketViewer()
     
     def record_command(self, port: int, output_file: str, duration: Optional[float] = None, verbose: bool = False) -> bool:
         """記録コマンド実行
@@ -168,38 +166,6 @@ class CLIInterface:
         except Exception as e:
             print(f"再生中にエラーが発生しました: {e}")
             return False
-    
-    def view_command(self, input_file: str, packet_indices: Optional[str] = None, 
-                     decode_as: str = "auto", show_raw: bool = False,
-                     filter_text: Optional[str] = None, show_json_line: bool = False) -> bool:
-        """ビューアーコマンド実行
-        
-        Args:
-            input_file: 入力ファイルパス
-            packet_indices: 表示するパケットのインデックス（カンマ区切り）
-            decode_as: デコード形式 (auto, utf8, ascii, hex)
-            show_raw: 生データ表示フラグ
-            filter_text: フィルタテキスト
-            show_json_line: JSON行番号表示フラグ
-            
-        Returns:
-            成功時True
-        """
-        try:
-            indices = None
-            if packet_indices:
-                try:
-                    indices = [int(idx.strip()) for idx in packet_indices.split(',') if idx.strip()]
-                except ValueError:
-                    print("エラー: パケット番号は数字で入力してください（例: 1,3,5）")
-                    return False
-            
-            self.viewer.view_file(input_file, indices, decode_as, show_raw, filter_text, show_json_line)
-            return True
-            
-        except Exception as e:
-            print(f"ビュー中にエラーが発生しました: {e}")
-            return False
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -259,44 +225,6 @@ def create_parser() -> argparse.ArgumentParser:
         help='再生するパケットのインデックス（カンマ区切り、例: 1,3,5）'
     )
     
-    # View コマンド
-    view_parser = subparsers.add_parser('view', help='記録したパケットを表示')
-    view_parser.add_argument(
-        '--input', '-i',
-        type=str,
-        required=True,
-        help='入力ファイルパス'
-    )
-    view_parser.add_argument(
-        '--packet-indices',
-        type=str,
-        help='表示するパケットのインデックス（カンマ区切り、例: 1,3,5）'
-    )
-    view_parser.add_argument(
-        '--decode-as',
-        type=str,
-        choices=['auto', 'utf8', 'ascii', 'hex'],
-        default='auto',
-        help='デコード形式（デフォルト: auto）'
-    )
-    view_parser.add_argument(
-        '--show-raw',
-        action='store_true',
-        help='16進ダンプも表示'
-    )
-    view_parser.add_argument(
-        '--filter', '-f',
-        type=str,
-        dest='filter_text',
-        help='パケット内容でフィルタリング'
-    )
-    view_parser.add_argument(
-        '--show-json-line',
-        action='store_true',
-        help='JSONファイルの行番号を表示（削除する行を特定するため）'
-    )
-    
-    
     return parser
 
 
@@ -340,18 +268,6 @@ def main() -> int:
                 packet_indices=args.packet_indices
             )
             return 0 if success else 1
-        
-        elif args.command == 'view':
-            success = cli.view_command(
-                input_file=args.input,
-                packet_indices=args.packet_indices,
-                decode_as=args.decode_as,
-                show_raw=args.show_raw,
-                filter_text=args.filter_text,
-                show_json_line=args.show_json_line
-            )
-            return 0 if success else 1
-        
         
         else:
             parser.print_help()
