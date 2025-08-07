@@ -14,7 +14,7 @@ from .recorder import UDPRecorder
 from .player import UDPPlayer
 from .storage import PacketStorage
 from .packet_format import PacketData
-from .viewer import PacketViewer, PacketViewerGUI
+from .viewer import PacketViewer
 
 
 class CLIInterface:
@@ -296,8 +296,6 @@ def create_parser() -> argparse.ArgumentParser:
         help='JSONファイルの行番号を表示（削除する行を特定するため）'
     )
     
-    # Viewer GUI コマンド
-    viewer_gui_parser = subparsers.add_parser('viewer', help='GUI版パケットビューアー/エディタを起動')
     
     return parser
 
@@ -354,11 +352,6 @@ def main() -> int:
             )
             return 0 if success else 1
         
-        elif args.command == 'viewer':
-            viewer = PacketViewerGUI()
-            app = viewer.launch()
-            app.launch(server_name="0.0.0.0", server_port=7860, share=False, inbrowser=True)
-            return 0
         
         else:
             parser.print_help()
