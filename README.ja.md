@@ -4,6 +4,40 @@
 
 UDPパケットを正確なタイミングで記録・再生するPythonツールです。自動化とスクリプティングに適したシンプルなCLIインターフェースを提供します。
 
+## インストール
+
+```bash
+git clone https://github.com/bassdrum-org/udp-recorder-player.git
+cd udp-recorder-player
+pip install -r requirements.txt
+```
+
+## クイックスタート
+
+最もシンプルな使い方：
+
+```bash
+# ファイル名を自動生成（タイムスタンプ付き）で記録
+python -m src.cli record --port 8080
+
+# 基本的な再生（localhost宛）
+python -m src.cli play --input recording.json --target-port 9999
+```
+
+## 基本的な使い方
+
+### パケット記録
+```bash
+# ファイル名を自動生成（タイムスタンプ付き）
+python -m src.cli record --port 8080
+```
+
+### パケット再生
+```bash
+# 基本的な再生（localhost宛）
+python -m src.cli play --input recording.json --target-port 9999
+```
+
 ## 機能
 
 - **UDP パケット記録**: 指定ポートでマイクロ秒精度のタイムスタンプ付きパケットをキャプチャ
@@ -13,19 +47,10 @@ UDPパケットを正確なタイミングで記録・再生するPythonツー�
 - **クロスネットワーク対応**: 任意のホストとポートへの再生
 - **CLIインターフェース**: 自動化とスクリプティング用のコマンドラインインターフェース
 
-## インストール
+<details>
+<summary>詳細な使い方（オプション）</summary>
 
-```bash
-git clone https://github.com/bassdrum-org/udp-recorder-player.git
-cd udp-recorder-player
-pip install -r requirements.txt
-```
-
-## 使用方法
-
-### コマンドラインインターフェース (CLI)
-
-#### パケット記録
+### パケット記録
 ```bash
 # 基本的な記録（Ctrl+Cで手動停止）
 python -m src.cli record --port 8080 --output recording.json
@@ -37,17 +62,10 @@ python -m src.cli record --port 8080 --output recording.json --duration 5
 python -m src.cli record --port 8080 --output recording.json --verbose
 # または短縮形
 python -m src.cli record --port 8080 --output recording.json -v
-
-# ファイル名を自動生成（タイムスタンプ付き）
-python -m src.cli record --port 8080
-# 例: udp_recording_20241225_123456.json のような名前で保存
 ```
 
-#### パケット再生
+### パケット再生
 ```bash
-# 基本的な再生（localhost宛）
-python -m src.cli play --input recording.json --target-port 9999
-
 # 特定ホストへの再生
 python -m src.cli play --input recording.json --target-host 192.168.1.100 --target-port 8080
 
@@ -55,13 +73,14 @@ python -m src.cli play --input recording.json --target-host 192.168.1.100 --targ
 python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5
 ```
 
-#### ヘルプ表示
+### ヘルプ表示
 ```bash
 python -m src.cli --help
 python -m src.cli record --help
 python -m src.cli play --help
 ```
 
+</details>
 
 ## アーキテクチャ
 
@@ -74,16 +93,6 @@ src/
 ├── cli.py            # コマンドライン インターフェース
 ├── main.py           # メインエントリーポイント
 └── viewer.py          # パケット表示機能
-```
-
-## クイックスタート
-
-```bash
-# ポート8080でUDPパケットを記録
-python -m src.cli record --port 8080 --output recording.json
-
-# 記録したパケットをポート9999に再生
-python -m src.cli play --input recording.json --target-port 9999
 ```
 
 

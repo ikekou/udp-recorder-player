@@ -122,6 +122,33 @@ python -m pytest -m "not slow"   # Skip slow tests
   - Example: `2025-08-07_1430_gui-removal-complete.md`
   - Ensures chronological ordering within the same day
 
+### Critical Naming Rules
+- **時刻は24時間形式（HHMM）**: `1430` not `0230PM`
+- **ハイフン区切り**: `YYYY-MM-DD_HHMM_description` 
+- **英語での説明**: `readme-restructuring`, `gui-removal-complete`
+- **現在時刻使用**: 作業完了時の実際の時刻を使用
+
+### Work Log Creation Checklist
+**作業ログを作成する前に必ずチェック:**
+1. ✅ 現在の日時を確認（`date`コマンドまたは環境情報参照）
+2. ✅ 命名規則: `docs/ai/YYYY-MM-DD_HHMM_task-description.md`
+3. ✅ 時刻は24時間形式（例: 23:51 → 2351）
+4. ✅ 説明部分は英語でハイフン区切り
+5. ✅ ファイル作成前にパスを再確認
+
+### 命名例
+```
+正しい例:
+- docs/ai/2025-08-07_2351_readme-restructuring.md
+- docs/ai/2025-08-07_1820_claude-md-auto-documentation-setup.md
+- docs/ai/2025-08-07_1430_gui-removal-complete.md
+
+間違った例:
+- docs/ai/2025-08-07_readme-restructuring.md (時刻なし)
+- docs/ai/2025-08-07_235_readme-restructuring.md (時刻形式エラー)
+- docs/ai/2025-08-07_2351_README構造改善.md (日本語使用)
+```
+
 ### Documentation Standards
 - Record all major changes: code modifications, refactoring, feature additions/removals
 - Include: changes made, reasoning, before/after comparisons, testing results

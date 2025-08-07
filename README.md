@@ -4,6 +4,40 @@
 
 A Python tool for recording and playing back UDP packets with precise timing preservation. Simple CLI interface for automation and scripting.
 
+## Installation
+
+```bash
+git clone https://github.com/bassdrum-org/udp-recorder-player.git
+cd udp-recorder-player
+pip install -r requirements.txt
+```
+
+## Quick Start
+
+Simplest usage:
+
+```bash
+# Auto-generate filename with timestamp
+python -m src.cli record --port 8080
+
+# Basic playback to localhost
+python -m src.cli play --input recording.json --target-port 9999
+```
+
+## Basic Usage
+
+### Recording Packets
+```bash
+# Auto-generate filename with timestamp
+python -m src.cli record --port 8080
+```
+
+### Playing Back Packets
+```bash
+# Basic playback to localhost
+python -m src.cli play --input recording.json --target-port 9999
+```
+
 ## Features
 
 - **UDP Packet Recording**: Capture packets on specified ports with microsecond-precision timestamps
@@ -13,19 +47,10 @@ A Python tool for recording and playing back UDP packets with precise timing pre
 - **Cross-network Support**: Playback to any host and port
 - **CLI Interface**: Command-line interface for automation and scripting
 
-## Installation
+<details>
+<summary>Advanced Usage (Optional)</summary>
 
-```bash
-git clone https://github.com/bassdrum-org/udp-recorder-player.git
-cd udp-recorder-player
-pip install -r requirements.txt
-```
-
-## Usage
-
-### Command Line Interface (CLI)
-
-#### Recording Packets
+### Recording Packets
 ```bash
 # Basic recording (manual stop with Ctrl+C)
 python -m src.cli record --port 8080 --output recording.json
@@ -37,17 +62,10 @@ python -m src.cli record --port 8080 --output recording.json --duration 5
 python -m src.cli record --port 8080 --output recording.json --verbose
 # or use short form
 python -m src.cli record --port 8080 --output recording.json -v
-
-# Auto-generate filename with timestamp
-python -m src.cli record --port 8080
-# Example: saves as udp_recording_20241225_123456.json
 ```
 
-#### Playing Back Packets
+### Playing Back Packets
 ```bash
-# Basic playback to localhost
-python -m src.cli play --input recording.json --target-port 9999
-
 # Playback to specific host
 python -m src.cli play --input recording.json --target-host 192.168.1.100 --target-port 8080
 
@@ -55,13 +73,14 @@ python -m src.cli play --input recording.json --target-host 192.168.1.100 --targ
 python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5
 ```
 
-#### Help Information
+### Help Information
 ```bash
 python -m src.cli --help
 python -m src.cli record --help
 python -m src.cli play --help
 ```
 
+</details>
 
 ## Architecture
 
@@ -74,16 +93,6 @@ src/
 ├── cli.py            # Command-line interface
 ├── main.py           # Main entry point
 └── viewer.py          # Packet viewing functionality
-```
-
-## Quick Start
-
-```bash
-# Record UDP packets on port 8080
-python -m src.cli record --port 8080 --output recording.json
-
-# Play back recorded packets to port 9999
-python -m src.cli play --input recording.json --target-port 9999
 ```
 
 
