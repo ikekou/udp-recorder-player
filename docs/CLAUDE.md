@@ -113,6 +113,29 @@ python -m pytest -m gui          # GUI tests only
 python -m pytest -m "not slow"   # Skip slow tests
 ```
 
+## Work Documentation Policy
+
+### Automatic Work Logging
+- **IMPORTANT**: Always create detailed work logs in `docs/ai/` after completing significant tasks
+- **Naming Convention**: `docs/ai/YYYY-MM-DD_HHMM_task-description.md`
+  - Format: 年-月-日_時分_作業内容
+  - Example: `2025-08-07_1430_gui-removal-complete.md`
+  - Ensures chronological ordering within the same day
+
+### Documentation Standards
+- Record all major changes: code modifications, refactoring, feature additions/removals
+- Include: changes made, reasoning, before/after comparisons, testing results
+- Document command history, file changes, and impact analysis
+- Maintain chronological record of project evolution
+- Proactively document without being asked each time
+
+### Existing Files
+Files have been renamed to follow the new time-based format:
+- 2025-08-07_2240_add-data-readable-field.md
+- 2025-08-07_2258_gui-removal-complete.md  
+- 2025-08-07_2311_documentation-minimization-phase2.md
+- 2025-08-07_1820_claude-md-auto-documentation-setup.md
+
 ## Important Notes
 
 - The tool operates on UDP protocol only
@@ -120,5 +143,5 @@ python -m pytest -m "not slow"   # Skip slow tests
 - All packet data is Base64-encoded when stored in JSON
 - The recorder runs in a separate thread to avoid blocking packet reception
 - Tests use helper utilities in `tests/helpers/` for UDP server simulation and timing verification
-- GUI mode requires Gradio dependency and launches on localhost:7860
+- CLI-only tool (GUI functionality has been removed)
 - Example scripts in `examples/` directory provide manual testing capabilities
