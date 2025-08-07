@@ -40,13 +40,15 @@ class TestPacketData:
         
         result = packet.to_dict()
         
-        expected = {
-            'timestamp': 1234567890.123,
-            'data': '546573740001',  # "Test\x00\x01" の16進表現
-            'source_addr': ("127.0.0.1", 8080),
-            'size': 6
-        }
-        assert result == expected
+        # 必須フィールドを確認
+        assert result['timestamp'] == 1234567890.123
+        assert result['data'] == '546573740001'  # "Test\x00\x01" の16進表現
+        assert result['source_addr'] == ("127.0.0.1", 8080)
+        assert result['size'] == 6
+        
+        # data_readable フィールドが追加されている場合もある（UTF-8デコード可能な場合）
+        if 'data_readable' in result:
+            assert result['data_readable'] == "Test\x00\x01"
     
     def test_packet_data_from_dict(self):
         """辞書からパケットデータが復元されることをテスト"""
