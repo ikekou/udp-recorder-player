@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a Python tool for recording and playing back UDP packets with precise timing preservation. The tool supports both CLI and browser-based GUI interfaces.
+This is a Python tool for recording and playing back UDP packets with precise timing preservation. CLI-only tool designed for automation and scripting.
 
 ## Common Commands
 
@@ -22,11 +22,6 @@ python -m src.cli play --input recording.json --target-host 192.168.1.100 --targ
 python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5  # Selective playback
 ```
 
-#### GUI Mode
-```bash
-# Launch browser-based GUI
-python -m src.main --gui
-```
 
 ### Testing
 ```bash
@@ -62,12 +57,6 @@ mypy src/
 
 # Manual testing script
 python examples/test_cli_manual.py
-
-# Check GUI options
-python examples/check_gui_options.py
-
-# Test gradio GUI
-python examples/test_gradio_gui.py
 ```
 
 ## Architecture
@@ -79,15 +68,11 @@ The codebase follows a modular architecture with clear separation of concerns:
 - **`src/recorder.py`**: Implements `UDPRecorder` class that listens on a specified port and captures incoming UDP packets with microsecond-precision timestamps
 - **`src/player.py`**: Implements `UDPPlayer` class that replays recorded packets maintaining the original timing intervals between packets
 - **`src/storage.py`**: Implements `PacketStorage` class for JSON serialization/deserialization of packet data with Base64 encoding for binary data
-- **`src/viewer.py`**: Implements packet viewing functionality including GUI-based packet editor
+- **`src/viewer.py`**: Implements packet viewing functionality for CLI
 
 ### Entry Points
-- **`src/main.py`**: Main entry point that supports both CLI and GUI modes via `--gui` flag
+- **`src/main.py`**: Main entry point for CLI interface
 - **`src/cli.py`**: Command-line interface implementation using argparse, provides `record`, `play`, and `view` subcommands
-
-### GUI Components
-- **`src/gui/gradio_gui.py`**: Browser-based GUI using Gradio framework for interactive packet recording, viewing, and playback
-- **`src/gui/main_window.py`**: Additional GUI window implementation
 
 ### Data Flow
 1. **Recording**: UDP packets → `UDPRecorder` → `PacketData` objects → `PacketStorage` → JSON file

@@ -2,7 +2,7 @@
 
 [🇯🇵 日本語版はこちら / Japanese Version](README.ja.md)
 
-A Python tool for recording and playing back UDP packets with precise timing preservation. Supports both CLI and browser-based GUI interfaces.
+A Python tool for recording and playing back UDP packets with precise timing preservation. Simple CLI interface for automation and scripting.
 
 ## Features
 
@@ -11,7 +11,6 @@ A Python tool for recording and playing back UDP packets with precise timing pre
 - **Selective Playback**: Replay specific packets by index
 - **JSON Storage**: Save/load recordings with Base64-encoded packet data
 - **Cross-network Support**: Playback to any host and port
-- **Browser-based GUI**: Interactive web interface for easy recording and playback
 - **CLI Interface**: Command-line interface for automation and scripting
 
 ## Installation
@@ -63,22 +62,6 @@ python -m src.cli record --help
 python -m src.cli play --help
 ```
 
-### Browser-based GUI
-
-Launch the GUI for interactive packet recording and playback:
-
-```bash
-# Launch GUI (automatically opens browser)
-python -m src.main --gui
-```
-
-The GUI provides:
-- Real-time packet monitoring during recording
-- Visual packet list with timestamps and data
-- Easy file save/load operations
-- Selective packet playback
-- Operation logs and status updates
-
 
 ## Architecture
 
@@ -90,8 +73,7 @@ src/
 ├── storage.py         # File save/load operations
 ├── cli.py            # Command-line interface
 ├── main.py           # Main entry point
-└── gui/
-    └── gradio_gui.py  # Browser-based GUI
+└── viewer.py          # Packet viewing functionality
 ```
 
 ## Quick Start
