@@ -322,7 +322,7 @@ def main() -> int:
             if not output_file:
                 # タイムスタンプベースのファイル名を自動生成
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                output_file = f"udp_recording_{timestamp}.json"
+                output_file = f"recordings/udp_recording_{timestamp}.json"
             
             success = cli.record_command(
                 port=args.port,
