@@ -115,7 +115,7 @@ class CLIInterface:
                 self.recorder.stop_recording()
             return False
     
-    def play_command(self, input_file: str, target_host: str, target_port: int, packet_indices: Optional[str] = None) -> bool:
+    def play_command(self, input_file: str, target_host: str, target_port: int, packet_indices: Optional[str] = None, loop: bool = False, loop_delay: float = 0) -> bool:
         """再生コマンド実行
         
         Args:
@@ -123,6 +123,8 @@ class CLIInterface:
             target_host: 送信先ホスト
             target_port: 送信先ポート
             packet_indices: 選択するパケットのインデックス（カンマ区切り）
+            loop: リピート再生するかどうか
+            loop_delay: リピート間の待機時間（秒）
             
         Returns:
             成功時True
@@ -155,8 +157,19 @@ class CLIInterface:
             
             print(f"再生を開始します (送信先: {target_host}:{target_port})")
             print(f"再生パケット数: {len(packets_to_play)}")
-            self.player.play_packets(packets_to_play, (target_host, target_port))
-            print("再生が完了しました")
+            if loop:
+                print("リピート再生モード: 停止するには Ctrl+C を押してください")
+                if loop_delay > 0:
+                    print(f"リピート間隔: {loop_delay}秒")
+                try:
+                    self.player.play_packets(packets_to_play, (target_host, target_port), loop=True, loop_delay=loop_delay)
+                except KeyboardInterrupt:
+                    print("\n再生を停止しています...")
+                    self.player.stop_playing()
+                    print("再生を停止しました")
+            else:
+                self.player.play_packets(packets_to_play, (target_host, target_port))
+                print("再生が完了しました")
             
             return True
             
@@ -224,6 +237,17 @@ def create_parser() -> argparse.ArgumentParser:
         type=str,
         help='再生するパケットのインデックス（カンマ区切り、例: 1,3,5）'
     )
+    play_parser.add_argument(
+        '--loop', '-l',
+        action='store_true',
+        help='リピート再生を有効にする（Ctrl+Cで停止）'
+    )
+    play_parser.add_argument(
+        '--loop-delay',
+        type=float,
+        default=0,
+        help='リピート間の待機時間（秒）（デフォルト: 0）'
+    )
     
     return parser
 
@@ -265,7 +289,9 @@ def main() -> int:
                 input_file=args.input,
                 target_host=args.target_host,
                 target_port=args.target_port,
-                packet_indices=args.packet_indices
+                packet_indices=args.packet_indices,
+                loop=args.loop,
+                loop_delay=args.loop_delay
             )
             return 0 if success else 1
         

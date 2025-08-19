@@ -19,6 +19,7 @@
 ### 高度な機能
 - **自動生成ファイル名**: タイムスタンプベースの命名で簡単に整理
 - **時間指定記録**: 特定の記録時間を設定（例：5秒間）
+- **ループ再生**: オプションの遅延付きでパケットシーケンスを連続再生
 - **対話型・非対話型モード**: ターミナルと自動化スクリプトの両方で動作
 - **バイナリデータ保持**: バイナリパケットのBase64エンコーディング
 - **自動ディレクトリ作成**: 必要に応じて出力ディレクトリを作成
@@ -57,6 +58,12 @@ python -m src.cli play --input recording.json --target-port 9999 --verbose
 # 選択的再生（パケット1、3、5）
 python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5
 
+# ループ再生（Ctrl+Cで停止するまで繰り返し）
+python -m src.cli play --input recording.json --target-port 9999 --loop
+
+# 3秒間隔でループ再生
+python -m src.cli play --input recording.json --target-port 9999 --loop --loop-delay 3
+
 # クロスネットワーク再生
 python -m src.cli play --input recording.json --target-host 192.168.1.100 --target-port 8080
 ```
@@ -84,6 +91,8 @@ python -m src.cli play [オプション]
   --target-host HOST      送信先ホスト（デフォルト: localhost）
   --target-port PORT      送信先ポート（必須）
   --packet-indices LIST   再生するパケットインデックス（カンマ区切り、例: 1,3,5）
+  -l, --loop             ループ再生を有効化（Ctrl+Cまで繰り返し）
+  --loop-delay SECONDS   ループ間の待機時間（秒）（デフォルト: 0）
   -v, --verbose          送信パケットを表示
   --help                 ヘルプメッセージを表示
 ```
@@ -142,6 +151,9 @@ python -m src.cli record --port 5000 --duration 30 --output app_traffic.json
 
 # テスト環境へ再生
 python -m src.cli play --input app_traffic.json --target-host test.server.com --target-port 5000
+
+# ループ再生による継続的な負荷テスト
+python -m src.cli play --input app_traffic.json --target-port 5000 --loop --loop-delay 5
 
 # デバッグ用の選択的再生
 python -m src.cli play --input app_traffic.json --target-port 9999 --packet-indices 1,2,3 -v

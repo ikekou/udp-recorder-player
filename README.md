@@ -19,6 +19,7 @@ A comprehensive Python tool for recording and playing back UDP packets with micr
 ### Advanced Features
 - **Auto-generated Filenames**: Timestamps-based naming for easy organization
 - **Duration-based Recording**: Set specific recording time (e.g., 5 seconds)
+- **Loop Playback**: Repeat packet sequences continuously with optional delays
 - **Interactive & Non-interactive Modes**: Works in terminals and automation scripts
 - **Binary Data Preservation**: Base64 encoding for binary packets
 - **Automatic Directory Creation**: Creates output directories as needed
@@ -57,6 +58,12 @@ python -m src.cli play --input recording.json --target-port 9999 --verbose
 # Selective playback (packets 1, 3, and 5)
 python -m src.cli play --input recording.json --target-port 9999 --packet-indices 1,3,5
 
+# Loop playback (repeat until stopped with Ctrl+C)
+python -m src.cli play --input recording.json --target-port 9999 --loop
+
+# Loop playback with 3-second delay between iterations
+python -m src.cli play --input recording.json --target-port 9999 --loop --loop-delay 3
+
 # Cross-network playback
 python -m src.cli play --input recording.json --target-host 192.168.1.100 --target-port 8080
 ```
@@ -84,6 +91,8 @@ Options:
   --target-host HOST      Target host (default: localhost)
   --target-port PORT      Target port (required)
   --packet-indices LIST   Comma-separated packet indices to play (e.g., 1,3,5)
+  -l, --loop             Enable loop playback (repeat until Ctrl+C)
+  --loop-delay SECONDS   Delay between loop iterations in seconds (default: 0)
   -v, --verbose          Display sent packets
   --help                 Show help message
 ```
@@ -142,6 +151,9 @@ python -m src.cli record --port 5000 --duration 30 --output app_traffic.json
 
 # Replay to test environment
 python -m src.cli play --input app_traffic.json --target-host test.server.com --target-port 5000
+
+# Continuous load testing with loop playback
+python -m src.cli play --input app_traffic.json --target-port 5000 --loop --loop-delay 5
 
 # Selective replay for debugging
 python -m src.cli play --input app_traffic.json --target-port 9999 --packet-indices 1,2,3 -v
