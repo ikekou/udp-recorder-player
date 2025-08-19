@@ -19,12 +19,14 @@ class UDPPlayer:
         self.is_playing = False
         self._stop_event: Optional[threading.Event] = None
     
-    def play_packets(self, packets: List[PacketData], target: Tuple[str, int]):
+    def play_packets(self, packets: List[PacketData], target: Tuple[str, int], loop: bool = False, loop_delay: float = 0):
         """パケットを再生
         
         Args:
             packets: 再生するパケットリスト
             target: 送信先 (host, port)
+            loop: リピート再生するかどうか
+            loop_delay: リピート間の待機時間（秒）
         
         Raises:
             RuntimeError: 既に再生中の場合
@@ -37,10 +39,25 @@ class UDPPlayer:
         
         self.is_playing = True
         self._stop_event = threading.Event()
+        self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         
         try:
-            self._play_packets_internal(packets, target)
+            if loop:
+                while not self._stop_event.is_set():
+                    self._play_packets_internal(packets, target)
+                    if not self._stop_event.is_set():
+                        if loop_delay > 0:
+                            print(f"\n--- {loop_delay}秒待機してからリピート再生 ---\n")
+                            if self._stop_event.wait(loop_delay):
+                                break  # 待機中に停止要求
+                        else:
+                            print("\n--- リピート再生中 ---\n")
+            else:
+                self._play_packets_internal(packets, target)
         finally:
+            if self.socket:
+                self.socket.close()
+                self.socket = None
             self.is_playing = False
             self._stop_event = None
     
@@ -56,7 +73,8 @@ class UDPPlayer:
             packets: 再生するパケットリスト
             target: 送信先 (host, port)
         """
-        self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        if not self.socket:
+            self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         
         try:
             base_timestamp = packets[0].timestamp
@@ -91,6 +109,4 @@ class UDPPlayer:
                           f"Sent to {target[0]}:{target[1]}: (binary) {hex_data}")
         
         finally:
-            if self.socket:
-                self.socket.close()
-                self.socket = None
+            pass
